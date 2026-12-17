@@ -1,0 +1,1145 @@
+:root {
+  /* Core color plate (#0b132b, #1c2541, #3a506b, #5bc0be) */
+  --bg-abyss: #0b132b;
+  --bg-deep: #1c2541;
+  --bg-slate: #3a506b;
+  --accent-aqua: #5bc0be;
+  --accent-aqua-bright: #8cf0ee;
+
+  --text-primary: #f3f9fc;
+  --text-secondary: #c1d4e3;
+  --text-muted: #84a2bc;
+  --danger-tint: #ff7b8a;
+  --warn-tint: #ffd166;
+  --ok-tint: #5bc0be;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+
+  --spring-ease: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --smooth-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-abyss);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Reactive Liquid Backdrop Canvas
+   ========================================================================== */
+#liquid-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 28px;
+}
+
+/* ==========================================================================
+   Snell's Law Liquid Glass Surfaces (Chromium SVG refraction + fallback)
+   ========================================================================== */
+.lg-surface {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(58, 80, 107, 0.14) 48%,
+    rgba(11, 19, 43, 0.32) 100%
+  );
+  backdrop-filter: blur(18px) saturate(165%) brightness(1.06);
+  -webkit-backdrop-filter: blur(18px) saturate(165%) brightness(1.06);
+  box-shadow:
+    0 20px 50px rgba(4, 9, 22, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(91, 192, 190, 0.16);
+  transition:
+    transform 0.36s var(--spring-ease),
+    box-shadow 0.32s var(--smooth-ease),
+    background 0.32s var(--smooth-ease);
+}
+
+/* Chromium optical SVG refraction filter per glass archetype */
+.lg-optics-enabled .lg-nav {
+  backdrop-filter: url(#lg-filter-nav);
+}
+.lg-optics-enabled .lg-card-portrait {
+  backdrop-filter: url(#lg-filter-card-portrait);
+}
+.lg-optics-enabled .lg-card-landscape {
+  backdrop-filter: url(#lg-filter-card-landscape);
+}
+.lg-optics-enabled .lg-pill {
+  backdrop-filter: url(#lg-filter-pill);
+}
+.lg-optics-enabled .lg-circle {
+  backdrop-filter: url(#lg-filter-circle);
+}
+.lg-optics-enabled .lg-drawer {
+  backdrop-filter: url(#lg-filter-drawer);
+}
+
+/* Specular rim Fresnel border stroke */
+.lg-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.46) 0%,
+    rgba(140, 240, 238, 0.22) 26%,
+    rgba(255, 255, 255, 0.06) 54%,
+    rgba(91, 192, 190, 0.34) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Pointer-following subsurface liquid glare */
+.lg-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--mx, 30%) var(--my, 18%),
+    rgba(140, 240, 238, 0.22) 0%,
+    rgba(255, 255, 255, 0.07) 35%,
+    transparent 72%
+  );
+  opacity: 0.45;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lg-surface > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lg-interactive {
+  cursor: pointer;
+  user-select: none;
+  border: 0;
+  color: var(--text-primary);
+  font-family: inherit;
+}
+
+.lg-interactive:hover {
+  transform: translateY(-2px) scale(1.028);
+  box-shadow:
+    0 16px 36px rgba(4, 10, 26, 0.58),
+    0 0 24px rgba(91, 192, 190, 0.24),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.lg-interactive:hover::before {
+  opacity: 1;
+}
+
+.lg-interactive:active {
+  transform: translateY(0) scale(0.975);
+}
+
+.lg-interactive:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Active Aqua-Gel CTA surface */
+.lg-cta {
+  background: linear-gradient(
+    135deg,
+    rgba(91, 192, 190, 0.42) 0%,
+    rgba(58, 80, 107, 0.52) 55%,
+    rgba(28, 37, 65, 0.62) 100%
+  );
+  box-shadow:
+    0 14px 32px rgba(6, 15, 34, 0.55),
+    0 0 26px rgba(91, 192, 190, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.52);
+}
+
+.lg-cta:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(140, 240, 238, 0.52) 0%,
+    rgba(91, 192, 190, 0.45) 55%,
+    rgba(58, 80, 107, 0.62) 100%
+  );
+  box-shadow:
+    0 18px 40px rgba(6, 15, 34, 0.65),
+    0 0 34px rgba(140, 240, 238, 0.36),
+    inset 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+/* ==========================================================================
+   Persistent Top Floating Liquid Glass Navigation Bar (Image 1 & 4 style)
+   ========================================================================== */
+.top-dock {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 12px;
+  z-index: 20;
+}
+
+.top-pill-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  max-width: min(920px, 100%);
+}
+
+.nav-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(193, 212, 227, 0.18);
+  margin: 0 2px;
+}
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(28, 37, 65, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.nav-pill.is-active {
+  color: var(--bg-abyss);
+  font-weight: 600;
+  background: linear-gradient(135deg, rgba(243, 249, 252, 0.94), rgba(140, 240, 238, 0.88));
+  box-shadow:
+    0 6px 18px rgba(91, 192, 190, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.nav-pill.is-active::after {
+  opacity: 0.4;
+}
+
+.pill-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(91, 192, 190, 0.24);
+  color: var(--accent-aqua-bright);
+  border: 1px solid rgba(91, 192, 190, 0.4);
+}
+
+.nav-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--text-muted);
+  box-shadow: 0 0 8px rgba(132, 162, 188, 0.5);
+}
+
+.status-dot.healthy {
+  background: var(--accent-aqua-bright);
+  box-shadow: 0 0 10px var(--accent-aqua);
+}
+
+.status-dot.degraded {
+  background: var(--danger-tint);
+  box-shadow: 0 0 10px var(--danger-tint);
+}
+
+/* ==========================================================================
+   Global Floating Error Banner
+   ========================================================================== */
+.toast-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 10px;
+  z-index: 25;
+}
+
+.error-toast {
+  width: min(640px, 94vw);
+  border-radius: 22px;
+  padding: 12px 16px;
+  background: linear-gradient(145deg, rgba(64, 24, 42, 0.62), rgba(28, 37, 65, 0.76));
+  border: 1px solid rgba(255, 123, 138, 0.45);
+}
+
+.error-toast-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.error-toast-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ffd3d8;
+}
+
+.error-toast-msg {
+  margin: 6px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.error-toast-details {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(11, 19, 43, 0.62);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  overflow-x: auto;
+  max-height: 150px;
+}
+
+/* ==========================================================================
+   Main Centered Stage Viewport
+   ========================================================================== */
+.stage-viewport {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 8px 0;
+}
+
+.stage-view {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: stageEnter 0.42s var(--spring-ease);
+}
+
+@keyframes stageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   STAGE 1: Upload Portrait Card (Wireframe State 1 + Image 5 progress feel)
+   ========================================================================== */
+.stage-card-portrait {
+  width: min(390px, 92vw);
+  min-height: 448px;
+  border-radius: 34px;
+  padding: 28px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.stage-card-portrait.drag-over {
+  transform: scale(1.022);
+  box-shadow:
+    0 24px 60px rgba(4, 9, 22, 0.7),
+    0 0 42px rgba(91, 192, 190, 0.44),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.brand-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-aqua-bright);
+  margin: 0 auto 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(91, 192, 190, 0.12);
+  border: 1px solid rgba(91, 192, 190, 0.25);
+}
+
+.stage-title {
+  margin: 4px 0 6px;
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.stage-subtitle {
+  margin: 0 auto;
+  font-size: 0.87rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  max-width: 300px;
+}
+
+.drop-well {
+  margin: 18px 0 16px;
+  padding: 26px 18px;
+  border-radius: 24px;
+  border: 1.5px dashed rgba(140, 240, 238, 0.34);
+  background: rgba(11, 19, 43, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+  cursor: pointer;
+}
+
+.drop-well:hover,
+.stage-card-portrait.drag-over .drop-well {
+  border-color: var(--accent-aqua-bright);
+  background: rgba(28, 37, 65, 0.42);
+  transform: translateY(-2px);
+}
+
+.drop-icon-badge {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-aqua-bright);
+}
+
+.upload-cta-btn {
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.format-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mini-chip {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(58, 80, 107, 0.26);
+  border: 1px solid rgba(193, 212, 227, 0.14);
+}
+
+.resume-strip {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(193, 212, 227, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Folded File Icon Badge (Image 5 aesthetic) */
+.folded-doc-badge {
+  position: relative;
+  width: 68px;
+  height: 82px;
+  flex-shrink: 0;
+  margin: 0 auto;
+  border-radius: 12px 22px 12px 12px;
+  background: linear-gradient(155deg, rgba(58, 80, 107, 0.48), rgba(11, 19, 43, 0.88));
+  border: 1px solid rgba(193, 212, 227, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 10px 24px rgba(5, 10, 24, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.folded-doc-badge::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  border-bottom-left-radius: 8px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(58, 80, 107, 0.48));
+  border-left: 1px solid rgba(193, 212, 227, 0.24);
+  border-bottom: 1px solid rgba(193, 212, 227, 0.24);
+}
+
+.folded-ext-tag {
+  padding: 4px 10px;
+  border-radius: 9px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  background: rgba(28, 37, 65, 0.82);
+  border: 1px solid rgba(140, 240, 238, 0.38);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Upload / Job Luminous Progress Rail (Image 5 exact vibe) */
+.upload-progress-view,
+.ready-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.doc-header-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.doc-header-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-header-name {
+  margin: 0 0 4px;
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-header-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.progress-well {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(11, 19, 43, 0.52);
+  border: 1px solid rgba(193, 212, 227, 0.15);
+}
+
+.progress-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.progress-label-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.glass-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 2px solid rgba(140, 240, 238, 0.25);
+  border-top-color: var(--accent-aqua-bright);
+  animation: spin 0.85s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(58, 80, 107, 0.34);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-aqua), #ffffff);
+  box-shadow: 0 0 14px rgba(140, 240, 238, 0.85);
+  transition: width 0.25s ease;
+}
+
+/* ==========================================================================
+   STAGE 2: Central File Card + Radial Orbiting Operations (Wireframe State 2)
+   ========================================================================== */
+.workspace-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  max-width: 960px;
+}
+
+.op-search-input {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(193, 212, 227, 0.24);
+  background: rgba(11, 19, 43, 0.45);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-family: inherit;
+  outline: none;
+  width: 190px;
+}
+
+.op-search-input:focus {
+  border-color: var(--accent-aqua-bright);
+  box-shadow: 0 0 16px rgba(91, 192, 190, 0.28);
+}
+
+.orbit-arena {
+  position: relative;
+  width: min(1160px, 96vw);
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+#orbit-connectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.orbit-arrow-path {
+  fill: none;
+  stroke: rgba(193, 212, 227, 0.28);
+  stroke-width: 1.35;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
+}
+
+.orbit-arrow-path.is-highlighted {
+  stroke: var(--accent-aqua-bright);
+  stroke-width: 2.1;
+  filter: drop-shadow(0 0 6px rgba(140, 240, 238, 0.65));
+}
+
+.file-hub-card {
+  position: relative;
+  z-index: 4;
+  width: min(410px, 88vw);
+  border-radius: 30px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.file-hub-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.file-hub-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.folded-doc-mini {
+  width: 52px;
+  height: 62px;
+  border-radius: 10px 16px 10px 10px;
+}
+
+.folded-doc-mini::before {
+  width: 15px;
+  height: 15px;
+}
+
+.file-hub-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+}
+
+.file-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-aqua {
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--accent-aqua-bright);
+  background: rgba(91, 192, 190, 0.16);
+  border: 1px solid rgba(91, 192, 190, 0.34);
+}
+
+.unsupported-banner {
+  font-size: 0.8rem;
+  color: var(--warn-tint);
+  background: rgba(255, 209, 102, 0.12);
+  border: 1px solid rgba(255, 209, 102, 0.3);
+  padding: 8px 12px;
+  border-radius: 14px;
+}
+
+/* Radiating Operation Glass Pills */
+.orbit-pills-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.orbit-op-pill {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 196px;
+}
+
+.orbit-op-pill:hover {
+  transform: translate(-50%, -52%) scale(1.06);
+  z-index: 8;
+}
+
+.orbit-op-pill:active {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+
+.orbit-op-pill.is-selected {
+  background: linear-gradient(135deg, rgba(91, 192, 190, 0.42), rgba(58, 80, 107, 0.65));
+  box-shadow:
+    0 12px 28px rgba(4, 10, 26, 0.6),
+    0 0 24px rgba(140, 240, 238, 0.34);
+}
+
+.op-pill-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.op-ext-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: var(--accent-aqua-bright);
+  background: rgba(11, 19, 43, 0.55);
+  border: 1px solid rgba(91, 192, 190, 0.35);
+}
+
+.arena-footer-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Compact Responsive Constellation Fallback below 980px */
+@media (max-width: 979px) {
+  .orbit-arena {
+    min-height: auto;
+    flex-direction: column;
+    gap: 18px;
+    padding: 12px 0;
+  }
+
+  #orbit-connectors {
+    display: none;
+  }
+
+  .orbit-pills-layer {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    pointer-events: auto;
+    width: 100%;
+  }
+
+  .orbit-op-pill {
+    position: static;
+    transform: none;
+  }
+
+  .orbit-op-pill:hover {
+    transform: translateY(-2px) scale(1.04);
+  }
+}
+
+/* ==========================================================================
+   STAGE 3: File Ready & Download Card (Wireframe State 3)
+   ========================================================================== */
+.ready-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 auto 8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ready-status-pill.is-ok {
+  color: var(--accent-aqua-bright);
+  background: rgba(91, 192, 190, 0.16);
+  border: 1px solid rgba(91, 192, 190, 0.42);
+}
+
+.ready-status-pill.is-fail {
+  color: #ffd3d8;
+  background: rgba(255, 123, 138, 0.18);
+  border: 1px solid rgba(255, 123, 138, 0.42);
+}
+
+.ready-status-pill.is-run {
+  color: var(--warn-tint);
+  background: rgba(255, 209, 102, 0.14);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+}
+
+.ready-stats-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.download-cta-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  font-size: 0.96rem;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ready-secondary-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ready-secondary-row > button {
+  flex: 1;
+  height: 38px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+/* ==========================================================================
+   Floating Liquid Glass Operation Config Sheet & Drawers
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(5, 10, 22, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.glass-drawer {
+  width: min(560px, 95vw);
+  max-height: 84vh;
+  border-radius: 28px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  animation: stageEnter 0.28s var(--spring-ease);
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drawer-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 650;
+}
+
+.drawer-body {
+  overflow-y: auto;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drawer-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.drawer-body::-webkit-scrollbar-thumb {
+  background: rgba(140, 240, 238, 0.28);
+  border-radius: 999px;
+}
+
+.param-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.param-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  justify-content: space-between;
+}
+
+.param-input,
+.param-select {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(193, 212, 227, 0.22);
+  background: rgba(11, 19, 43, 0.62);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.param-input:focus,
+.param-select:focus {
+  border-color: var(--accent-aqua-bright);
+}
+
+.param-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(11, 19, 43, 0.45);
+  border: 1px solid rgba(193, 212, 227, 0.14);
+}
+
+.multi-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.multi-file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: rgba(11, 19, 43, 0.45);
+  border: 1px solid rgba(193, 212, 227, 0.14);
+  font-size: 0.81rem;
+  cursor: pointer;
+}
+
+.drawer-list-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(11, 19, 43, 0.44);
+  border: 1px solid rgba(193, 212, 227, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawer-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.small-pill-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.danger-pill-btn {
+  background: rgba(255, 123, 138, 0.18);
+  border: 1px solid rgba(255, 123, 138, 0.36);
+  color: #ffd3d8;
+}
+
+.caveat-box {
+  font-size: 0.79rem;
+  line-height: 1.45;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 209, 102, 0.1);
+  border: 1px solid rgba(255, 209, 102, 0.28);
+  color: #ffe7a8;
+}
+
+.mono-pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(11, 19, 43, 0.65);
+  border: 1px solid rgba(193, 212, 227, 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  overflow-x: auto;
+  max-height: 220px;
+}

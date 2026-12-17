@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utility Workspace — Universal Digital File Platform</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Reactive Liquid Backdrop Canvas -->
+  <canvas id="liquid-backdrop" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Persistent Top Floating Liquid Glass Pill Navigation Bar -->
+    <header class="top-dock">
+      <nav class="top-pill-bar lg-surface lg-nav" aria-label="Workspace Navigation">
+        <button id="nav-stage-upload" type="button" class="nav-pill lg-surface lg-pill lg-interactive is-active">
+          Upload
+        </button>
+        <button id="nav-stage-workspace" type="button" class="nav-pill lg-surface lg-pill lg-interactive" disabled>
+          Operations
+        </button>
+        <button id="nav-stage-ready" type="button" class="nav-pill lg-surface lg-pill lg-interactive" disabled>
+          Result
+        </button>
+
+        <span class="nav-divider" aria-hidden="true"></span>
+
+        <button id="open-files-btn" type="button" class="nav-pill lg-surface lg-pill lg-interactive">
+          Files <span id="nav-files-count" class="pill-count">0</span>
+        </button>
+        <button id="open-jobs-btn" type="button" class="nav-pill lg-surface lg-pill lg-interactive">
+          Jobs <span id="nav-jobs-count" class="pill-count">0</span>
+        </button>
+        <button id="open-catalog-btn" type="button" class="nav-pill lg-surface lg-pill lg-interactive">
+          Catalog
+        </button>
+        <button id="open-status-btn" type="button" class="nav-pill lg-surface lg-pill lg-interactive">
+          <span id="health-dot" class="status-dot"></span>
+          Status
+        </button>
+
+        <a
+          id="open-docs-link"
+          class="nav-circle-btn lg-surface lg-circle lg-interactive"
+          href="http://127.0.0.1:8000/docs"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open Swagger API Documentation"
+          aria-label="Open Swagger API Documentation"
+        >
+          ?
+        </a>
+      </nav>
+    </header>
+
+    <!-- Floating Error Toast -->
+    <div id="error-toast-wrap" class="toast-container hidden" role="alert">
+      <div class="error-toast lg-surface">
+        <div class="error-toast-head">
+          <span id="error-toast-title" class="error-toast-title">Error</span>
+          <button id="dismiss-error-btn" type="button" class="circle-btn lg-surface lg-circle lg-interactive" aria-label="Dismiss error">✕</button>
+        </div>
+        <p id="error-toast-msg" class="error-toast-msg"></p>
+        <pre id="error-toast-details" class="error-toast-details hidden"></pre>
+      </div>
+    </div>
+
+    <!-- Main 3-Stage Centered Workspace Viewport -->
+    <main class="stage-viewport">
+      <!-- STAGE 1: Centered Upload Card -->
+      <section id="stage-upload" class="stage-view">
+        <div id="upload-card" class="stage-card-portrait lg-surface lg-card lg-card-portrait">
+          <!-- Idle Upload Prompt -->
+          <div id="upload-idle-view">
+            <div>
+              <span class="brand-eyebrow">Universal Workspace</span>
+              <h1 class="stage-title">Drop your file</h1>
+              <p class="stage-subtitle">
+                Upload any supported document, image, audio, video, or archive to reveal live tools automatically.
+              </p>
+            </div>
+
+            <div id="drop-well" class="drop-well" tabindex="0" role="button" aria-label="Select or drop a file to upload">
+              <div class="drop-icon-badge lg-surface lg-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 16V4"></path>
+                  <path d="m7 9 5-5 5 5"></path>
+                  <path d="M20 16.5A3.5 3.5 0 0 1 16.5 20h-9A3.5 3.5 0 0 1 4 16.5"></path>
+                </svg>
+              </div>
+              <button id="browse-file-btn" type="button" class="upload-cta-btn lg-surface lg-pill lg-cta lg-interactive">
+                Choose File
+              </button>
+              <span class="param-hint">or drag &amp; drop anywhere on this card</span>
+            </div>
+
+            <div>
+              <div class="format-pills" aria-label="Supported categories">
+                <span class="mini-chip">PDF · Office · TXT</span>
+                <span class="mini-chip">PNG · JPG · WEBP · HEIC</span>
+                <span class="mini-chip">MP4 · MOV · MP3 · WAV</span>
+                <span class="mini-chip">CSV · JSON · ZIP</span>
+              </div>
+
+              <div id="resume-session-strip" class="resume-strip hidden">
+                <span id="resume-file-label" class="param-hint"></span>
+                <button id="resume-file-btn" type="button" class="small-pill-btn lg-surface lg-pill lg-interactive">
+                  Open
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Upload Progress View (Image 5 layout) -->
+          <div id="upload-progress-view" class="upload-progress-view hidden">
+            <div class="drawer-row-between">
+              <span class="brand-eyebrow" style="margin:0;">Uploading &amp; Inspecting</span>
+              <button id="cancel-upload-btn" type="button" class="circle-btn lg-surface lg-circle lg-interactive" title="Cancel upload" aria-label="Cancel upload">✕</button>
+            </div>
+
+            <div class="doc-header-row" style="margin-top:8px;">
+              <div class="folded-doc-badge">
+                <span id="uploading-ext-badge" class="folded-ext-tag">FILE</span>
+              </div>
+              <div class="doc-header-meta">
+                <h2 id="uploading-filename" class="doc-header-name">filename</h2>
+                <p id="uploading-filesize" class="doc-header-sub">0 KB</p>
+              </div>
+            </div>
+
+            <div class="progress-well">
+              <div class="progress-meta-row">
+                <span class="progress-label-wrap">
+                  <span class="glass-spinner" aria-hidden="true"></span>
+                  <span id="uploading-status-text">Uploading...</span>
+                </span>
+                <strong id="uploading-percent-text">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="upload-progress-fill" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <p class="param-hint" style="text-align:center;margin:4px 0 0;">
+              Verifying file signature, metadata, and safe boundaries before unlocking tools.
+            </p>
+          </div>
+        </div>
+        <input id="file-input" type="file" class="hidden" />
+        <input id="extra-file-input" type="file" class="hidden" multiple />
+      </section>
+
+      <!-- STAGE 2: Central File Card + Radial Orbiting Operation Pills -->
+      <section id="stage-workspace" class="stage-view hidden">
+        <div class="workspace-toolbar">
+          <input id="op-filter-input" type="search" class="op-search-input" placeholder="Filter tools (e.g. pdf, compress)..." aria-label="Filter available operations" />
+          <button id="toggle-unavailable-btn" type="button" class="small-pill-btn lg-surface lg-pill lg-interactive hidden">
+            Unavailable / Planned (<span id="unavailable-count">0</span>)
+          </button>
+          <button id="workspace-new-upload-btn" type="button" class="small-pill-btn lg-surface lg-pill lg-interactive">
+            + Upload Another
+          </button>
+        </div>
+
+        <div id="orbit-arena" class="orbit-arena">
+          <svg id="orbit-connectors" aria-hidden="true">
+            <defs>
+              <marker id="orbit-arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 2 L 8 5 L 1 8 z" fill="rgba(193, 212, 227, 0.52)" />
+              </marker>
+              <marker id="orbit-arrowhead-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 2 L 8 5 L 1 8 z" fill="#8cf0ee" />
+              </marker>
+            </defs>
+            <g id="orbit-lines-group"></g>
+          </svg>
+
+          <!-- Central Horizontal File Hub Card -->
+          <article id="file-hub-card" class="file-hub-card lg-surface lg-card lg-card-landscape">
+            <div class="file-hub-top">
+              <div class="file-hub-id">
+                <div class="folded-doc-badge folded-doc-mini">
+                  <span id="hub-ext-tag" class="folded-ext-tag">PDF</span>
+                </div>
+                <div class="doc-header-meta">
+                  <h2 id="hub-filename" class="doc-header-name">document.pdf</h2>
+                  <p id="hub-subinfo" class="doc-header-sub">application/pdf · 0 KB</p>
+                </div>
+              </div>
+              <div class="file-hub-actions">
+                <button id="inspect-metadata-btn" type="button" class="circle-btn lg-surface lg-circle lg-interactive" title="Inspect full file metadata" aria-label="Inspect full file metadata">
+                  i
+                </button>
+                <button id="delete-active-file-btn" type="button" class="circle-btn lg-surface lg-circle lg-interactive" title="Delete file" aria-label="Delete file">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div id="hub-chips" class="file-chips"></div>
+            <div id="hub-unsupported-banner" class="unsupported-banner hidden"></div>
+          </article>
+
+          <!-- Dynamic Radiating Operation Pills -->
+          <div id="orbit-pills-layer" class="orbit-pills-layer" aria-label="Available File Operations"></div>
+        </div>
+      </section>
+
+      <!-- STAGE 3: Centered Processing / File Ready & Download Card -->
+      <section id="stage-ready" class="stage-view hidden">
+        <article id="ready-card" class="stage-card-portrait lg-surface lg-card lg-card-portrait">
+          <div>
+            <span id="ready-status-pill" class="ready-status-pill is-run">Processing</span>
+            <h2 id="ready-heading" class="stage-title">Working on your file</h2>
+            <p id="ready-subtitle" class="stage-subtitle">Monitor live progress below.</p>
+          </div>
+
+          <div class="ready-progress-block">
+            <div class="doc-header-row">
+              <div class="folded-doc-badge">
+                <span id="ready-ext-tag" class="folded-ext-tag">OUT</span>
+              </div>
+              <div class="doc-header-meta">
+                <h3 id="ready-filename" class="doc-header-name">output</h3>
+                <p id="ready-filemeta" class="doc-header-sub">Queued</p>
+              </div>
+            </div>
+
+            <!-- Live Job Progress Rail -->
+            <div id="ready-progress-well" class="progress-well">
+              <div class="progress-meta-row">
+                <span class="progress-label-wrap">
+                  <span id="ready-spinner" class="glass-spinner" aria-hidden="true"></span>
+                  <span id="ready-progress-msg">Queued for worker...</span>
+                </span>
+                <strong id="ready-progress-pct">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="ready-progress-fill" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <!-- Completed Output Stats -->
+            <div id="ready-stats-grid" class="ready-stats-grid hidden"></div>
+
+            <!-- Failed Error Summary -->
+            <div id="ready-error-box" class="caveat-box hidden"></div>
+          </div>
+
+          <div>
+            <button id="ready-download-btn" type="button" class="download-cta-btn lg-surface lg-pill lg-cta lg-interactive hidden">
+              Download File
+            </button>
+            <button id="ready-cancel-btn" type="button" class="download-cta-btn lg-surface lg-pill lg-interactive danger-pill-btn hidden">
+              Cancel Job
+            </button>
+            <button id="ready-retry-btn" type="button" class="download-cta-btn lg-surface lg-pill lg-cta lg-interactive hidden">
+              Retry Job
+            </button>
+
+            <div class="ready-secondary-row">
+              <button id="ready-more-ops-btn" type="button" class="lg-surface lg-pill lg-interactive">
+                More Operations
+              </button>
+              <button id="ready-new-upload-btn" type="button" class="lg-surface lg-pill lg-interactive">
+                New Upload
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Glass Modal Container (Operation Config, Metadata, Files, Jobs, Catalog, Status) -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div id="glass-drawer" class="glass-drawer lg-surface lg-drawer">
+      <div class="drawer-header">
+        <h2 id="drawer-title" class="drawer-title">Drawer</h2>
+        <button id="close-drawer-btn" type="button" class="circle-btn lg-surface lg-circle lg-interactive" aria-label="Close panel">✕</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
